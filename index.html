@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Thae Thae 🌸</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #ff4d6d; --bg: #0b0e14; --glass: rgba(255, 255, 255, 0.08); }
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; font-family: 'Poppins', sans-serif; background: var(--bg); color: white; overflow: hidden; }
+        
+        #overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #0b0e14; display: flex; flex-direction: column; 
+            justify-content: center; align-items: center; z-index: 100; text-align: center;
+        }
+
+        .start-btn { 
+            background: var(--primary); color: white; border: none; 
+            padding: 18px 40px; border-radius: 50px; cursor: pointer; 
+            font-size: 1.1rem; font-weight: 600; box-shadow: 0 0 20px rgba(255, 77, 109, 0.5);
+            transition: 0.3s;
+        }
+
+        #app { position: relative; z-index: 2; height: 100vh; max-width: 450px; margin: 0 auto; display: flex; flex-direction: column; padding: 15px; box-sizing: border-box; }
+        #chat-window { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-top: 60px; padding-bottom: 40px; scrollbar-width: none; }
+        #chat-window::-webkit-scrollbar { display: none; }
+
+        .bubble { padding: 12px 16px; border-radius: 20px; background: var(--glass); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); max-width: 85%; font-size: 0.92rem; animation: slide 0.4s ease forwards; line-height: 1.5; }
+        .me { align-self: flex-start; border-bottom-left-radius: 4px; border-left: 3px solid var(--primary); }
+        .them { align-self: flex-end; background: var(--primary); border-bottom-right-radius: 4px; border: none; font-weight: 500; }
+
+        .options { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+        .options button { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: white; text-align: left; padding: 14px 20px; border-radius: 18px; cursor: pointer; transition: 0.3s; font-family: 'Poppins'; font-size: 0.85rem; }
+        .options button:hover { background: var(--primary); transform: translateX(5px); }
+
+        .typing { display: flex; gap: 4px; padding: 10px; }
+        .dot { width: 5px; height: 5px; background: white; border-radius: 50%; animation: blink 1.4s infinite; opacity: 0.4; }
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes slide { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes blink { 50% { opacity: 1; } }
+        .sakura { position: absolute; pointer-events: none; z-index: 5; }
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <h2 style="margin-bottom: 20px;">Omedetogozaimasu!, soshite Nihon e yokoso 🫶</h2>
+        <button class="start-btn" onclick="initApp()">Open Surprise ✨</button>
+    </div>
+
+    <audio id="bgMusic" loop>
+        <source src="song.mp3" type="audio/mp3">
+    </audio>
+
+    <div id="app"><div id="chat-window"></div></div>
+
+    <script>
+        const chat = document.getElementById('chat-window');
+        const music = document.getElementById('bgMusic');
+        const overlay = document.getElementById('overlay');
+
+        function initApp() {
+            overlay.style.opacity = '0';
+            setTimeout(() => overlay.style.display = 'none', 500);
+            music.volume = 0.4;
+            music.play().catch(e => console.log("Music needs a file named song.mp3"));
+            startConversation();
+        }
+
+        async function say(text, side = 'me', speed = 1500) {
+            const t = document.createElement('div');
+            t.className = 'typing'; t.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+            chat.appendChild(t); chat.scrollTop = chat.scrollHeight;
+            await new Promise(r => setTimeout(r, speed));
+            t.remove();
+            const b = document.createElement('div');
+            b.className = `bubble ${side}`; b.innerText = text;
+            chat.appendChild(b); chat.scrollTop = chat.scrollHeight;
+        }
+
+        function ask(options) {
+            const container = document.createElement('div');
+            container.className = 'options';
+            options.forEach(opt => {
+                const b = document.createElement('button');
+                b.innerText = opt.text;
+                b.onclick = async () => {
+                    container.remove();
+                    const r = document.createElement('div');
+                    r.className = 'bubble them'; r.innerText = opt.text;
+                    chat.appendChild(r); chat.scrollTop = chat.scrollHeight;
+                    await new Promise(r => setTimeout(r, 1000));
+                    opt.callback();
+                };
+                container.appendChild(b);
+            });
+            chat.appendChild(container); chat.scrollTop = chat.scrollHeight;
+        }
+
+        async function startConversation() {
+            await say("heyy, Potato!! 👋");
+            await say("u probably just got through customs or ur finally at the hotel... but i had to send this.");
+            await say("tbh i’ve been staring at my phone since u left, wondering if u landed safe lol");
+            ask([
+                { text: "aww u were worried? im safe! ", callback: phase2 },
+                { text: "haha u missed me already? i just got here! ✨", callback: phase2 },
+                { text: "finally on the ground! what is all this? 😊", callback: phase2 }
+            ]);
+        }
+
+        async function phase2() {
+            await say("haha well yeah i missed u. it's weird not having u in the same timezone anymore.");
+            await say("but i also wanted to say... i've been thinking about 'us' a lot tonight.");
+            await say("i realized i’ve started noticing all these little things about u... like how i can't stop smiling when u text me.");
+            await say("and idk, seeing u leave tonight made me realize i don't want to just be another friend u text from overseas.");
+            ask([
+                { text: "what do u mean? 👀", callback: phase3 },
+                { text: "i actually felt a little sad leaving u too...", callback: phase3 },
+                { text: "wait... are u saying what i think ur saying? haha", callback: phase3 }
+            ]);
+        }
+
+        async function phase3() {
+            await say("i'm saying i’ve really fallen for u.");
+            await say("u're the highlight of my day, every single day.");
+            await say("no matter how many miles are between us right now, i want us to be a thing. properly. 💖");
+            ask([
+                { text: "i've wanted this for so long! ❤️", callback: ending },
+                { text: "i think i've found my person too 💖", callback: ending },
+                { text: "yes!! i want us to be a thing too ✨", callback: ending }
+            ]);
+        }
+
+        async function ending() {
+            await say("wow... hearing that makes me the happiest guy on earth lol");
+            await say("i've been listening to this song 'Until I Found You' and just wishing i was there to tell u this.");
+            await say("go enjoy Japan, explore everything... but just know i'm right here waiting for u.");
+            await say("i miss u already. stay safe, Potato! ❤️🌸");
+            startSakura();
+        }
+
+        function startSakura() {
+            setInterval(() => {
+                const p = document.createElement('div');
+                p.className = 'sakura'; p.innerHTML = Math.random() > 0.5 ? '🌸' : '💖';
+                p.style.left = Math.random()*100+'vw'; p.style.top = '-20px';
+                document.body.appendChild(p);
+                p.animate([{transform:'translateY(0)'},{transform:'translateY(110vh) rotate(360deg)'}], 5000).onfinish = () => p.remove();
+            }, 300);
+        }
+    </script>
+</body>
+</html>
